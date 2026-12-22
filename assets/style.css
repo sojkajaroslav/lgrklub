@@ -71,7 +71,7 @@ img{max-width:100%}
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;max-width:1180px;
   margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem)}
-.stats div{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);
+.stats a{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);
   border-radius:var(--radius);padding:1.2rem;text-align:center}
 .stats strong{display:block;font-family:"Fraunces",Georgia,serif;font-size:2.2rem;color:var(--accent)}
 .stats span{color:var(--muted)}
@@ -151,7 +151,8 @@ img{max-width:100%}
 .fields{margin:0}
 .fields div{display:flex;gap:.6rem;padding:.28rem 0;border-bottom:1px dashed var(--border)}
 .fields dt{flex:0 0 42%;color:var(--muted);font-weight:600}
-.fields dd{margin:0}
+.fields dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.fields dd a.email{overflow-wrap:anywhere;word-break:break-all}
 .dog-card details{margin-top:.8rem}
 .dog-card summary{cursor:pointer;font-weight:700;color:var(--link)}
 .litter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.4rem}
@@ -171,10 +172,10 @@ img{max-width:100%}
 .reveal.visible{opacity:1;transform:none}
 .btn{transition:background .25s ease,transform .25s ease,box-shadow .25s ease}
 .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
-.news-card,.dog-card,.committee-card,.litter-card,.landing-card,.stats div,.quick-links a{
+.news-card,.dog-card,.committee-card,.litter-card,.landing-card,.stats a,.quick-links a{
   transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
 .news-card:hover,.dog-card:hover,.committee-card:hover,.litter-card:hover,
-.landing-card:hover,.stats div:hover{transform:translateY(-4px);
+.landing-card:hover,.stats a:hover{transform:translateY(-4px);
   box-shadow:0 6px 18px rgba(61,50,40,.14),0 18px 40px rgba(61,50,40,.10)}
 .quick-links a:hover{transform:translateX(4px)}
 .news-card img,.dog-card>img{transition:transform .5s ease}
@@ -183,9 +184,9 @@ img{max-width:100%}
 @media (prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;transition:none}
   .btn,.news-card,.dog-card,.committee-card,.litter-card,.landing-card,
-  .stats div,.quick-links a,.news-card img,.dog-card>img{transition:none}
+  .stats a,.quick-links a,.news-card img,.dog-card>img{transition:none}
   .btn:hover,.news-card:hover,.dog-card:hover,.committee-card:hover,
-  .litter-card:hover,.landing-card:hover,.stats div:hover,
+  .litter-card:hover,.landing-card:hover,.stats a:hover,
   .quick-links a:hover,.news-card:hover img,.dog-card:hover>img{transform:none}
 }
 /* footer */
