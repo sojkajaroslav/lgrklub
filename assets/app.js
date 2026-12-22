@@ -1,6 +1,14 @@
 // Mobilní menu: hamburger sbalí/rozbalí navigaci, šipky u položek podnabídky.
 (function () {
   var toggle = document.querySelector('.menu-toggle');
+  var nav = document.getElementById('main-nav');
+  function closeMenu() {
+    document.body.classList.remove('menu-open');
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.textContent = '☰';
+    }
+  }
   if (toggle) {
     toggle.addEventListener('click', function () {
       var open = document.body.classList.toggle('menu-open');
@@ -11,10 +19,54 @@
   document.querySelectorAll('.sub-toggle').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var item = btn.closest('.nav-item');
-      var open = item.classList.toggle('open');
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var willOpen = !item.classList.contains('open');
+      // akordeon: ostatní podnabídky zavřít, ať menu není nekonečné
+      document.querySelectorAll('.nav-item.open').forEach(function (other) {
+        other.classList.remove('open');
+        var b = other.querySelector('.sub-toggle');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
+      item.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
     });
   });
+  // po kliku na odkaz, klávese Escape nebo kliku mimo hlavičku menu zavřít
+  if (nav) {
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) closeMenu();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeMenu();
+  });
+  document.addEventListener('click', function (e) {
+    if (document.body.classList.contains('menu-open') &&
+        !e.target.closest('.site-header')) closeMenu();
+  });
+})();
+
+// Dynamika jako Ze Sulické tvrze: sekce a karty se při posouvání jemně objeví.
+// Třídu .reveal přidává až JS, takže bez JS je vše viditelné.
+(function () {
+  var els = document.querySelectorAll(
+    '.hero-text,.hero-slideshow,.stats div,.section-head,.news-card,' +
+    '.committee-card,.dog-card,.litter-card,.landing-card,.quick-links,' +
+    '.cta-band,.article,.prose,.page-head');
+  if (!('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  els.forEach(function (el, i) {
+    el.classList.add('reveal');
+    el.style.transitionDelay = ((i % 4) * 70) + 'ms';
+  });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) {
+        en.target.classList.add('visible');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(function (el) { io.observe(el); });
 })();
 
 // Hero slideshow: automatické střídání fotek, tečky a šipky, pauza při najetí.
