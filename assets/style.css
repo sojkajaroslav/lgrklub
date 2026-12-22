@@ -103,7 +103,7 @@ img{max-width:100%}
   font-size:.85rem;margin:0}
 .committee-card h3{margin:.3rem 0 .5rem}
 .committee-card p{margin:0;color:var(--muted)}
-/* kontakty: tři karty vedle sebe, na mobilu pod sebou */
+/* kontakty: tři karty vedle sebe, na mobilu pod sebou (Kateřina 22. 12. 2026) */
 .contacts-prose{max-width:none}
 .contact-grid{grid-template-columns:repeat(3,1fr);margin:1.2rem 0 1.6rem}
 .contact-grid .committee-card img{margin:0;border-radius:0}
