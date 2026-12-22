@@ -108,6 +108,18 @@ img{max-width:100%}
 .contact-grid{grid-template-columns:repeat(3,1fr);margin:1.2rem 0 1.6rem}
 .contact-grid .committee-card img{margin:0;border-radius:0}
 @media (max-width:860px){.contact-grid{grid-template-columns:1fr}}
+/* boxy testů a výsledků výstav */
+.test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin:1rem 0 1.8rem}
+.test-card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);
+  border-radius:var(--radius);padding:1.1rem 1.2rem 1.25rem;box-shadow:var(--shadow)}
+.test-card h3,.test-card h4{margin:.2rem 0 .6rem}
+.test-card ul{margin:.3rem 0;padding-left:1.2rem}
+.test-card p{margin:.4rem 0;color:var(--muted)}
+.results-grid{grid-template-columns:repeat(3,1fr)}
+.result-card .btn{margin-top:.6rem}
+.christmas-banner{padding-top:1.6rem;padding-bottom:.4rem}
+.christmas-banner img{width:100%;border-radius:var(--radius);box-shadow:var(--shadow);display:block}
+@media (max-width:860px){.results-grid{grid-template-columns:1fr}}
 /* news */
 .news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.4rem}
 .news-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
