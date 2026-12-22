@@ -103,6 +103,11 @@ img{max-width:100%}
   font-size:.85rem;margin:0}
 .committee-card h3{margin:.3rem 0 .5rem}
 .committee-card p{margin:0;color:var(--muted)}
+/* kontakty: tři karty vedle sebe, na mobilu pod sebou */
+.contacts-prose{max-width:none}
+.contact-grid{grid-template-columns:repeat(3,1fr);margin:1.2rem 0 1.6rem}
+.contact-grid .committee-card img{margin:0;border-radius:0}
+@media (max-width:860px){.contact-grid{grid-template-columns:1fr}}
 /* news */
 .news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.4rem}
 .news-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
