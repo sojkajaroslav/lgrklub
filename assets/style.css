@@ -12,28 +12,30 @@ body{margin:0;background:var(--bg);color:var(--ink);
 h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.15;color:var(--deep)}
 a{color:var(--link)}
 img{max-width:100%}
-/* header */
+/* header – hnědá jako na původním webu (Kadence palette3 #3d3228) */
 .site-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1.5rem;
-  padding:.6rem clamp(1rem,4vw,2.5rem);background:rgba(250,246,239,.94);
-  backdrop-filter:blur(8px);border-bottom:3px solid var(--accent)}
-.brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--deep)}
-.brand img{width:84px;height:84px;flex:none;border-radius:50%;object-fit:cover;background:var(--sand)}
-.brand strong{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.35rem;line-height:1.1}
-.brand small{color:var(--muted);font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+  padding:.6rem clamp(1rem,4vw,2.5rem);background:var(--deep);
+  border-bottom:3px solid var(--accent)}
+.brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:#faf6ef}
+.brand img{width:84px;height:84px;flex:none;border-radius:50%;object-fit:cover;
+  background:#faf6ef;border:3px solid var(--sand);padding:2px}
+.brand strong{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.35rem;line-height:1.1;color:#faf6ef}
+.brand small{color:var(--sand);font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
 .main-nav{margin-left:auto;display:flex;gap:.25rem;align-items:center}
 .nav-item{position:relative}
 .nav-item>a{display:block;padding:.55rem .8rem;border-radius:10px;text-decoration:none;
-  color:var(--ink);font-weight:600}
-.nav-item>a:hover{background:var(--sand-soft);color:var(--link)}
-.nav-item>a.active{color:var(--accent)}
+  color:#f3e9da;font-weight:600}
+.nav-item>a:hover{background:rgba(250,246,239,.14);color:#fff}
+.nav-item>a.active{color:var(--amber)}
+.sub-toggle{display:none}
 .submenu{display:none;position:absolute;top:100%;left:0;min-width:260px;max-width:min(320px,calc(100vw - 2rem));padding:.5rem;
   background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
 .submenu a{display:block;padding:.45rem .7rem;border-radius:8px;text-decoration:none;color:var(--ink)}
 .submenu a:hover{background:var(--sand-soft)}
 .nav-item.has-sub:hover .submenu,.nav-item.has-sub:focus-within .submenu{display:block}
 .main-nav .nav-item:nth-last-child(-n+2) .submenu{left:auto;right:0}
-.menu-toggle{display:none;margin-left:auto;background:none;border:1px solid var(--border);
-  border-radius:10px;font-size:1.3rem;padding:.2rem .7rem;cursor:pointer;color:var(--deep)}
+.menu-toggle{display:none;margin-left:auto;background:none;border:1px solid var(--sand);
+  border-radius:10px;font-size:1.3rem;padding:.2rem .7rem;cursor:pointer;color:#faf6ef}
 /* hero */
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:2.5rem;align-items:center;
   max-width:1180px;margin:0 auto;padding:clamp(2rem,6vw,4.5rem) clamp(1rem,4vw,2.5rem)}
@@ -47,8 +49,24 @@ img{max-width:100%}
 .btn:hover{background:var(--accent-bright)}
 .btn-ghost{background:transparent;color:var(--deep);border:2px solid var(--brown)}
 .btn-ghost:hover{background:var(--sand-soft);color:var(--deep)}
-.hero-img img{width:100%;height:100%;max-height:520px;object-fit:cover;
-  border-radius:200px 200px var(--radius) var(--radius);box-shadow:var(--shadow);border:4px solid var(--sand)}
+/* hero slideshow – čtverec 1:1, fotky se střídají */
+.hero-slideshow{position:relative;aspect-ratio:1/1;max-height:560px;width:100%;
+  margin-inline:auto;border-radius:var(--radius);overflow:hidden;
+  box-shadow:var(--shadow);border:4px solid var(--sand);background:var(--sand-soft)}
+.hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity .9s ease}
+.hero-slide.active{opacity:1}
+.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+  width:2.6rem;height:2.6rem;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(61,50,40,.55);color:#fff;font-size:1.6rem;line-height:1}
+.hero-arrow:hover{background:var(--accent)}
+.hero-prev{left:.7rem}.hero-next{right:.7rem}
+.hero-dots{position:absolute;left:0;right:0;bottom:.7rem;z-index:2;
+  display:flex;gap:.45rem;justify-content:center}
+.hero-dot{width:.75rem;height:.75rem;border-radius:50%;border:2px solid #fff;
+  background:rgba(61,50,40,.45);cursor:pointer;padding:0}
+.hero-dot.active{background:var(--accent)}
+@media (prefers-reduced-motion:reduce){.hero-slide{transition:none}}
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;max-width:1180px;
   margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem)}
@@ -156,10 +174,23 @@ img{max-width:100%}
   .brand strong{font-size:1.1rem}
   .menu-toggle{display:block}
   .main-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;
-    align-items:stretch;background:var(--surface);border-bottom:1px solid var(--border);
-    padding:.8rem;box-shadow:var(--shadow)}
+    align-items:stretch;background:var(--deep);border-bottom:3px solid var(--accent);
+    padding:.6rem .8rem 1rem;box-shadow:var(--shadow);
+    max-height:calc(100dvh - 100%);overflow-y:auto}
   body.menu-open .main-nav{display:flex}
-  .submenu{display:block;position:static;box-shadow:none;border:0;padding:0 0 .4rem 1rem;min-width:0}
+  .nav-item{display:flex;flex-wrap:wrap;align-items:center}
+  .nav-item>a{flex:1;padding:.8rem .6rem;font-size:1.05rem}
+  .sub-toggle{display:block;background:none;border:1px solid rgba(250,246,239,.35);
+    border-radius:10px;color:#faf6ef;font-size:1.1rem;line-height:1;
+    padding:.55rem .8rem;cursor:pointer}
+  .nav-item.open .sub-toggle{transform:rotate(180deg)}
+  .submenu{display:none;position:static;flex-basis:100%;box-shadow:none;border:0;
+    background:rgba(250,246,239,.07);border-radius:12px;
+    padding:.3rem .3rem .5rem 1.1rem;min-width:0;max-width:none}
+  .nav-item.has-sub:hover .submenu,.nav-item.has-sub:focus-within .submenu{display:none}
+  .nav-item.open .submenu{display:block}
+  .submenu a{color:#f3e9da;padding:.6rem .7rem}
+  .submenu a:hover{background:rgba(250,246,239,.14);color:#fff}
   .hero{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
   .two-col,.footer-inner{grid-template-columns:1fr}
