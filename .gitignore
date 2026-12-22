@@ -1,0 +1,4 @@
+# Fotky a soubory se v náhledu načítají ze současného webu klubu;
+# do repozitáře se přesunou až při plné migraci.
+assets/img/
+assets/files/
