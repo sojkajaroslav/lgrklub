@@ -125,3 +125,39 @@
     empty.hidden = shown !== 0;
   });
 })();
+
+// Automatické počty: statistiky a počty položek se počítají z karet v seznamech,
+// takže při přidání/odebrání záznamu není potřeba ručně přepisovat čísla.
+// Při selhání načtení zůstane statická hodnota z HTML.
+(function () {
+  function countCards(doc) {
+    var n = doc.querySelectorAll('.dog-card, .litter-card').length;
+    return n > 0 ? n : null;
+  }
+  // Stránky seznamů: přepiš „Aktuálně X …“ i „X položek“ podle skutečného počtu karet.
+  var listCount = document.getElementById('list-count');
+  if (listCount) {
+    var own = countCards(document);
+    if (own !== null) {
+      listCount.textContent = own + ' položek';
+      var head = document.querySelector('.page-head p');
+      if (head) head.textContent = head.textContent.replace(/Aktuálně\s+\d+/, 'Aktuálně ' + own);
+    }
+  }
+  // Titulní stránka: statistiky načti ze stránek seznamů a spočítej karty.
+  var stats = document.querySelectorAll('.stats a[href] strong');
+  if (stats.length && window.fetch && window.DOMParser) {
+    Array.prototype.forEach.call(stats, function (strong) {
+      var href = strong.parentNode.getAttribute('href');
+      if (!href) return;
+      fetch(href).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.text();
+      }).then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var n = countCards(doc);
+        if (n !== null) strong.textContent = n;
+      }).catch(function () { /* zůstane statická hodnota */ });
+    });
+  }
+})();
