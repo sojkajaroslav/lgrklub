@@ -3,6 +3,7 @@
 do assets/uploads/ a přepíše odkazy na lokální cesty. Spouští GitHub Actions,
 aby web byl samostatný i po vypnutí WordPressu. Bez výskytu odkazů nic nedělá."""
 import os, re, sys, urllib.request, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.getcwd()
 PAT = re.compile(r'https?://(?:www\.)?lgrklub\.cz/wp-content/uploads/([^\s"\'<>)]+)')
@@ -29,11 +30,13 @@ if not urls:
 
 print(f'Nalezeno {len(urls)} souborů v {len(files)} textových souborech.')
 ok, failed, total = {}, [], 0
-for rel, url in sorted(urls.items()):
+def fetch(item):
+    rel, url = item
     dest = os.path.join(ROOT, 'assets', 'uploads', urllib.parse.unquote(rel))
     if os.path.exists(dest) and os.path.getsize(dest) > 0:
-        ok[rel] = os.path.getsize(dest); total += ok[rel]; continue
+        return rel, os.path.getsize(dest), None
     os.makedirs(os.path.dirname(dest), exist_ok=True)
+    err = None
     for attempt in range(3):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
@@ -41,11 +44,17 @@ for rel, url in sorted(urls.items()):
             if not data:
                 raise ValueError('prázdný soubor')
             open(dest, 'wb').write(data)
-            ok[rel] = len(data); total += len(data)
-            break
+            return rel, len(data), None
         except Exception as e:
-            if attempt == 2:
-                failed.append((url, str(e)))
+            err = str(e)
+    return rel, 0, (url, err)
+
+with ThreadPoolExecutor(max_workers=16) as ex:
+    for rel, size, err in ex.map(fetch, sorted(urls.items())):
+        if err:
+            failed.append(err)
+        else:
+            ok[rel] = size; total += size
 
 def sub(m):
     rel = m.group(1)
