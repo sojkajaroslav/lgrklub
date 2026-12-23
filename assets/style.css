@@ -38,24 +38,19 @@ img{max-width:100%}
 .main-nav .nav-item:nth-last-child(-n+2) .submenu{left:auto;right:0}
 .menu-toggle{display:none;margin-left:auto;background:none;border:1px solid var(--sand);
   border-radius:10px;font-size:1.3rem;padding:.2rem .7rem;cursor:pointer;color:#faf6ef}
-/* hero – světle hnědý pás #8a6a4a z palety varianty 1, text a fotky těsně u sebe */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,609px);gap:1.5rem;align-items:center;
-  background:#8a6a4a;color:#faf6ef;
+/* hero – světlé pozadí, text a velký čtverec fotek těsně u sebe */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,609px);gap:.75rem;align-items:center;
   padding:clamp(2rem,5vw,3.5rem) max(1.25rem,calc((100% - 1180px)/2))}
-.eyebrow{text-transform:uppercase;letter-spacing:.22em;color:var(--amber);font-weight:700;margin:0}
-.hero h1{font-size:clamp(2.6rem,6vw,4.2rem);margin:.3rem 0;color:#faf6ef}
+.eyebrow{text-transform:uppercase;letter-spacing:.22em;color:var(--accent);font-weight:700;margin:0}
+.hero h1{font-size:clamp(2.6rem,6vw,4.2rem);margin:.3rem 0}
 .hero h1::after{content:"";display:block;width:96px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--amber));margin-top:1rem}
-.hero-sub{font-size:1.25rem;color:#f6ead6;max-width:34ch}
+.hero-sub{font-size:1.25rem;color:var(--muted);max-width:34ch}
 .hero-cta{display:flex;gap:.8rem;margin-top:1.4rem;flex-wrap:wrap}
 .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;
   padding:.7rem 1.4rem;border-radius:999px}
 .btn:hover{background:var(--accent-bright)}
 .btn-ghost{background:transparent;color:var(--deep);border:2px solid var(--brown)}
 .btn-ghost:hover{background:var(--sand-soft);color:var(--deep)}
-.hero .btn{background:var(--accent);color:#3d2a1a}
-.hero .btn:hover{background:var(--amber);color:#3d2a1a}
-.hero .btn-ghost{background:transparent;color:#faf6ef;border:2px solid var(--sand)}
-.hero .btn-ghost:hover{background:rgba(250,246,239,.16);color:#fff}
 /* hero slideshow – velký čtverec 1:1 (šířka jako dřívější obdélník), fotky se střídají */
 .hero-slideshow{position:relative;aspect-ratio:1/1;width:100%;max-width:609px;
   margin-inline:auto;border-radius:var(--radius);overflow:hidden;
