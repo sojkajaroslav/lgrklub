@@ -266,3 +266,6 @@ img{max-width:100%}
   .stats{grid-template-columns:repeat(2,1fr)}
   .two-col,.footer-inner{grid-template-columns:1fr}
 }
+
+/* GDPR upozornění: formulář jako výrazný odkaz */
+.gdpr-notice a{color:#8a1f2d !important;font-weight:700 !important;text-decoration:underline !important;text-underline-offset:3px}
