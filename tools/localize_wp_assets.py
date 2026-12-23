@@ -149,9 +149,12 @@ def load_pillow():
     except ImportError:
         pass
     try:
+        import tempfile
+        target = os.path.join(tempfile.gettempdir(), 'lgrklub-pylibs')
         subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet',
-                        '--disable-pip-version-check', 'Pillow'],
-                       timeout=300, check=True)
+                        '--disable-pip-version-check', '--target', target,
+                        'Pillow'], timeout=300, check=True)
+        sys.path.insert(0, target)
         from PIL import Image, ImageOps
         return Image, ImageOps
     except Exception as e:
