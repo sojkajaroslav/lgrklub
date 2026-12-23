@@ -1,0 +1,31 @@
+name: Lokalizace souborů z WordPressu
+
+# Stáhne fotky a dokumenty odkazované z původního WordPressu do assets/uploads/
+# a přepíše odkazy na lokální cesty, aby web fungoval i po vypnutí WordPressu.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  localize:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stáhnout soubory a přepsat odkazy
+        run: python3 tools/localize_wp_assets.py
+      - name: Uložit změny
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Soubory z WordPressu přeneseny na nový hosting (assets/uploads), odkazy přepsány na lokální"
+            git push
+          else
+            echo "Žádné změny."
+          fi
