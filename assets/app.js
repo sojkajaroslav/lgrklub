@@ -166,14 +166,25 @@
 // kolem ní rozmazané pozadí z téže fotky, aby psům nechyběla hlava ani
 // tlapky. Platí automaticky i pro nově přidané karty ve stejné struktuře.
 (function () {
+  var logo = '/assets/uploads/2026/10/Lagotto_kulate_logo_800px.png';
   var imgs = document.querySelectorAll('.dog-card > img, .news-card img');
   Array.prototype.forEach.call(imgs, function (img) {
     var src = img.currentSrc || img.getAttribute('src');
     if (!src || !img.parentNode) return;
+    // Karta bez fotky: stará zástupná fotka (nn*.jpg) se nahradí novým
+    // kulatým logem klubu, bez rozmazaného pozadí.
+    var isLogo = src.indexOf('Lagotto_kulate_logo') !== -1 ||
+      /\/nn(?:-\d+)?\.jpg$/.test(src);
+    if (isLogo && src.indexOf('Lagotto_kulate_logo') === -1) {
+      img.setAttribute('src', logo);
+      src = logo;
+    }
     var wrap = document.createElement('span');
-    wrap.className = 'card-photo';
-    wrap.style.setProperty('--photo-bg',
-      'url("' + src.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '")');
+    wrap.className = isLogo ? 'card-photo card-photo--logo' : 'card-photo';
+    if (!isLogo) {
+      wrap.style.setProperty('--photo-bg',
+        'url("' + src.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '")');
+    }
     img.parentNode.insertBefore(wrap, img);
     wrap.appendChild(img);
   });
