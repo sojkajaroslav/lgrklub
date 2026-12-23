@@ -6,6 +6,11 @@
 2. Přesune fotky a dokumenty ležící přímo v assets/ (mimo style.css
    a app.js) do assets/uploads/ a přepíše odkazy /assets/<soubor>
    na /assets/uploads/<soubor>.
+3. Zmenší fotky v assets/uploads/ na webovou velikost (delší strana
+   max 1600 px, JPEG/WebP kvalita 82), aby se web načítal rychle.
+   SVG, PDF, videa a logo s průhledností zůstávají nedotčené;
+   už optimalizované fotky se znovu nepřepracovávají (manifest
+   tools/optimized-images.json).
 
 Pravidlo: všechny fotky a dokumenty patří do assets/uploads/ — žádná
 složka pro jednotlivého psa. Spouští GitHub Actions při každém pushi;
@@ -120,4 +125,107 @@ for root, dirs, fns in os.walk(ROOT):
 print(f'Přepsáno odkazů: {rewritten}.')
 for url, err in failed:
     print('CHYBA:', url, err)
+
+# --- 3. optimalizace fotek v assets/uploads/ ---
+# Fotky z telefonu mají klidně několik MB a web se pak načítá pomalu.
+# Každá fotka se proto sama zmenší: delší strana max 1600 px (na karty
+# i hero stačí), JPEG/WebP kvalita 82, poměr stran zachován, nikdy se
+# nezvětšuje. PNG s průhledností (logo) se jen zmenší, formát se nemění.
+# SVG, PDF, videa a animované obrázky zůstávají nedotčené. Manifest
+# tools/optimized-images.json si pamatuje velikosti už zpracovaných
+# fotek, aby se znovu nepřepracovávaly a neztrácela se kvalita.
+import json, subprocess
+
+MAX_DIM = 1600
+QUALITY = 82
+JPEG_MAX_BYTES = 600_000
+OPT_EXT = ('.jpg', '.jpeg', '.png', '.webp')
+MANIFEST = os.path.join(ROOT, 'tools', 'optimized-images.json')
+
+def load_pillow():
+    try:
+        from PIL import Image, ImageOps
+        return Image, ImageOps
+    except ImportError:
+        pass
+    try:
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet',
+                        '--disable-pip-version-check', 'Pillow'],
+                       timeout=300, check=True)
+        from PIL import Image, ImageOps
+        return Image, ImageOps
+    except Exception as e:
+        print(f'Optimalizace fotek přeskočena (Pillow nedostupné: {e}).')
+        return None, None
+
+Image, ImageOps = load_pillow()
+if Image is not None and os.path.isdir(uploads_dir):
+    try:
+        manifest = json.load(open(MANIFEST, encoding='utf-8'))
+    except Exception:
+        manifest = {}
+    opt_count, before, after = 0, 0, 0
+    for root, dirs, fns in os.walk(uploads_dir):
+        for fn in sorted(fns):
+            if not fn.lower().endswith(OPT_EXT):
+                continue
+            p = os.path.join(root, fn)
+            rel = os.path.relpath(p, ROOT).replace(os.sep, '/')
+            size = os.path.getsize(p)
+            if manifest.get(rel) == size:
+                continue
+            try:
+                with Image.open(p) as im:
+                    if getattr(im, 'is_animated', False):
+                        manifest[rel] = size
+                        continue
+                    im = ImageOps.exif_transpose(im)
+                    w, h = im.size
+                    ext = os.path.splitext(fn)[1].lower()
+                    too_big = max(w, h) > MAX_DIM
+                    heavy_jpeg = ext in ('.jpg', '.jpeg') and size > JPEG_MAX_BYTES
+                    if not too_big and not heavy_jpeg:
+                        manifest[rel] = size
+                        continue
+                    if too_big:
+                        scale = MAX_DIM / max(w, h)
+                        im = im.resize((max(1, round(w * scale)),
+                                        max(1, round(h * scale))),
+                                       Image.LANCZOS)
+                    tmp = p + '.opt-tmp'
+                    if ext in ('.jpg', '.jpeg'):
+                        if im.mode not in ('RGB', 'L'):
+                            im = im.convert('RGB')
+                        im.save(tmp, 'JPEG', quality=QUALITY,
+                                optimize=True, progressive=True)
+                    elif ext == '.webp':
+                        im.save(tmp, 'WEBP', quality=QUALITY, method=4)
+                    else:  # PNG: formát ani průhlednost se nemění
+                        im.save(tmp, 'PNG', optimize=True)
+                new_size = os.path.getsize(tmp)
+                if new_size < size:
+                    os.replace(tmp, p)
+                    opt_count += 1
+                    before += size
+                    after += new_size
+                    manifest[rel] = new_size
+                else:
+                    os.remove(tmp)
+                    manifest[rel] = size
+            except Exception as e:
+                print(f'Optimalizace přeskočena u {rel}: {e}')
+    os.makedirs(os.path.dirname(MANIFEST), exist_ok=True)
+    new_manifest = json.dumps(manifest, ensure_ascii=False,
+                              indent=1, sort_keys=True) + '\n'
+    old_manifest = ''
+    if os.path.exists(MANIFEST):
+        old_manifest = open(MANIFEST, encoding='utf-8').read()
+    if new_manifest != old_manifest:
+        open(MANIFEST, 'w', encoding='utf-8').write(new_manifest)
+    if opt_count:
+        print(f'Optimalizováno fotek: {opt_count}, '
+              f'{before/1048576:.1f} MB -> {after/1048576:.1f} MB.')
+    else:
+        print('Optimalizace fotek: žádná fotka zmenšení nepotřebovala.')
+
 sys.exit(1 if failed else 0)

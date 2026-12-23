@@ -20,6 +20,14 @@ v `assets/` nebo odkazované z původního WordPressu), automatika
 (`tools/localize_wp_assets.py`, spouští GitHub Actions při každém
 pushi) je sama přesune do `assets/uploads/` a přepíše odkazy.
 
+## Automatické zmenšování fotek
+
+Fotky se nemusí před nahráním nijak upravovat. Stejná automatika
+každou fotku v `assets/uploads/` sama zmenší na webovou velikost —
+delší strana max 1600 px, kvalita 82 — aby se web načítal rychle.
+Logo s průhledností, SVG, PDF a videa zůstávají nedotčené a už
+zmenšené fotky se znovu nepřepracovávají.
+
 ## Struktura
 
 - `index.html` a podsložky — stránky webu (HTML)
