@@ -140,8 +140,14 @@
     var own = countCards(document);
     if (own !== null) {
       listCount.textContent = own + ' položek';
-      var head = document.querySelector('.page-head p');
-      if (head) head.textContent = head.textContent.replace(/Aktuálně\s+\d+/, 'Aktuálně ' + own);
+      // Jen odstavec s počtem – první odstavec v hlavičce je GDPR upozornění
+      // s odkazem, jeho textContent by odkaz smazal.
+      var heads = document.querySelectorAll('.page-head p');
+      Array.prototype.forEach.call(heads, function (head) {
+        if (/Aktuálně\s+\d+/.test(head.textContent)) {
+          head.innerHTML = head.innerHTML.replace(/Aktuálně\s+\d+/, 'Aktuálně ' + own);
+        }
+      });
     }
   }
   // Titulní stránka: statistiky načti ze stránek seznamů a spočítej karty.
