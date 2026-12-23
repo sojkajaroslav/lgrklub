@@ -161,3 +161,20 @@
     });
   }
 })();
+
+// Fotky na kartách (psi, feny, stanice, aktuality): celá fotka bez ořezu,
+// kolem ní rozmazané pozadí z téže fotky, aby psům nechyběla hlava ani
+// tlapky. Platí automaticky i pro nově přidané karty ve stejné struktuře.
+(function () {
+  var imgs = document.querySelectorAll('.dog-card > img, .news-card img');
+  Array.prototype.forEach.call(imgs, function (img) {
+    var src = img.currentSrc || img.getAttribute('src');
+    if (!src || !img.parentNode) return;
+    var wrap = document.createElement('span');
+    wrap.className = 'card-photo';
+    wrap.style.setProperty('--photo-bg',
+      'url("' + src.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '")');
+    img.parentNode.insertBefore(wrap, img);
+    wrap.appendChild(img);
+  });
+})();

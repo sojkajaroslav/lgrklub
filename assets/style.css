@@ -125,7 +125,18 @@ img{max-width:100%}
 .news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.4rem}
 .news-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
-.news-card img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 22%}
+.news-card img{width:100%;aspect-ratio:16/10;object-fit:contain;background:var(--sand-soft)}
+/* Fotky na kartách: celá fotka bez ořezu, kolem rozmazané pozadí z téže
+   fotky (varianta B). Obal .card-photo a proměnnou --photo-bg přidává JS
+   v app.js; bez JS zůstane celá fotka na pískovém pozadí. */
+.card-photo{position:relative;display:block;overflow:hidden;background:var(--sand-soft)}
+.card-photo::before{content:"";position:absolute;inset:-28px;
+  background-image:var(--photo-bg);background-size:cover;background-position:center;
+  filter:blur(18px) saturate(1.15);transform:scale(1.12)}
+.card-photo img{position:relative;width:100%;height:100%;object-fit:contain;background:transparent}
+.dog-card>.card-photo{height:240px}
+.news-card .card-photo{aspect-ratio:16/10}
+.news-card .card-photo img{aspect-ratio:auto}
 .news-card-noimg{aspect-ratio:16/10;display:grid;place-items:center;font-size:3rem;background:var(--sand-soft)}
 .news-card-body{padding:1.1rem 1.2rem 1.3rem}
 .news-card time{color:var(--muted);font-size:.9rem;font-weight:600}
@@ -163,7 +174,7 @@ img{max-width:100%}
 .dog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.4rem}
 .dog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   overflow:hidden;box-shadow:var(--shadow)}
-.dog-card>img{width:100%;height:240px;object-fit:cover;object-position:50% 25%}
+.dog-card>img{width:100%;height:240px;object-fit:contain;background:var(--sand-soft)}
 .dog-card>h3{margin:0;padding:1rem 1.2rem .7rem;color:var(--deep)}
 .dog-card-body{padding:1rem 1.2rem 1.2rem}
 .fields{margin:0}
@@ -196,16 +207,18 @@ img{max-width:100%}
 .landing-card:hover,.stats a:hover{transform:translateY(-4px);
   box-shadow:0 6px 18px rgba(61,50,40,.14),0 18px 40px rgba(61,50,40,.10)}
 .quick-links a:hover{transform:translateX(4px)}
-.news-card img,.dog-card>img{transition:transform .5s ease}
+.news-card img,.dog-card>img,.card-photo img{transition:transform .5s ease}
 .news-card:hover img,.dog-card:hover>img{transform:scale(1.04)}
+/* u celé fotky bez ořezu hover nezoomuje, ať se zase nic neuřízne */
+.dog-card:hover .card-photo img,.news-card:hover .card-photo img{transform:none}
 .news-card,.dog-card{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;transition:none}
   .btn,.news-card,.dog-card,.committee-card,.litter-card,.landing-card,
-  .stats a,.quick-links a,.news-card img,.dog-card>img{transition:none}
+  .stats a,.quick-links a,.news-card img,.dog-card>img,.card-photo img{transition:none}
   .btn:hover,.news-card:hover,.dog-card:hover,.committee-card:hover,
   .litter-card:hover,.landing-card:hover,.stats a:hover,
-  .quick-links a:hover,.news-card:hover img,.dog-card:hover>img{transform:none}
+  .quick-links a:hover,.news-card:hover img,.dog-card:hover>img,.dog-card:hover .card-photo img,.news-card:hover .card-photo img{transform:none}
 }
 /* footer */
 .site-footer{background:var(--deep);color:#e8dcc8;margin-top:2rem;border-top:4px solid var(--accent)}
