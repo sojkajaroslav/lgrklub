@@ -19,11 +19,13 @@ img{max-width:100%}
 .header-inner{display:flex;align-items:center;gap:1.5rem;max-width:1180px;
   margin:0 auto;padding:.7rem clamp(1.25rem,4vw,2.5rem)}
 .brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:#faf6ef;min-width:0}
-.brand img{content:url("/assets/uploads/logo-lagotto-romagnolo.svg?v=2");width:auto;height:72px;flex:none;border-radius:12px;object-fit:contain;
-  background:#fff;border:3px solid var(--sand);padding:4px 8px}
-.brand span{display:none}
-.brand strong{display:block;font-family:"Marcellus",Georgia,serif;font-size:1.35rem;line-height:1.1;color:#faf6ef}
-.brand small{color:var(--sand);font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.brand img{width:96px;height:96px;flex:none;border-radius:50%;object-fit:contain;
+  background:#faf6ef;padding:2px}
+.brand-text{display:flex;flex-direction:column;justify-content:center;line-height:1.05}
+.brand strong{display:block;font-family:"Marcellus",Georgia,serif;font-size:1.55rem;
+  line-height:1.08;letter-spacing:.06em;white-space:nowrap}
+.brand-lagotto{color:#fff}
+.brand-romagnolo{color:var(--accent)}
 .main-nav{margin-left:auto;display:flex;gap:.25rem;align-items:center}
 .nav-item{position:relative}
 .nav-item>a{display:block;padding:.55rem .8rem;border-radius:10px;text-decoration:none;
@@ -236,9 +238,9 @@ img{max-width:100%}
 .footer-links a{text-decoration:none}
 .footer-note{text-align:center;color:#b9a68d;padding:0 1rem 1.6rem;margin:0;font-size:.9rem}
 @media (max-width:860px){
-  .brand img{width:auto;height:52px;padding:3px 6px}
-  .brand strong{font-size:1.05rem}
-  .brand small{font-size:.68rem}
+  .brand img{width:64px;height:64px;padding:2px}
+  .brand{gap:.55rem}
+  .brand strong{font-size:1.08rem;letter-spacing:.05em}
   .header-inner{gap:.8rem;padding:.55rem 1.1rem}
   .menu-toggle{display:block;flex:none;min-width:48px;min-height:48px}
   .main-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;
