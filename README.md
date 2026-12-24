@@ -20,13 +20,20 @@ v `assets/` nebo odkazované z původního WordPressu), automatika
 (`tools/localize_wp_assets.py`, spouští GitHub Actions při každém
 pushi) je sama přesune do `assets/uploads/` a přepíše odkazy.
 
+Když Muse přidá fotku jako SVG obálku (textový soubor `.svg`
+s vloženou zakódovanou fotkou, protože přes GitHub umí posílat jen
+text), stejná automatika ji sama převede na skutečný soubor
+JPG/WebP v `assets/uploads/`, přepíše odkazy a starou `.svg`
+adresu přesměruje. Způsob práce se kvůli tomu měnit nemusí.
+
 ## Automatické zmenšování fotek
 
 Fotky se nemusí před nahráním nijak upravovat. Stejná automatika
 každou fotku v `assets/uploads/` sama zmenší na webovou velikost —
 delší strana max 1600 px, kvalita 82 — aby se web načítal rychle.
-Logo s průhledností, SVG, PDF a videa zůstávají nedotčené a už
-zmenšené fotky se znovu nepřepracovávají.
+Logo s průhledností, skutečná vektorová SVG, PDF a videa
+zůstávají nedotčené a už zmenšené fotky se znovu
+nepřepracovávají.
 
 ## Struktura
 

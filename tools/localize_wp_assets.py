@@ -6,17 +6,23 @@
 2. Přesune fotky a dokumenty ležící přímo v assets/ (mimo style.css
    a app.js) do assets/uploads/ a přepíše odkazy /assets/<soubor>
    na /assets/uploads/<soubor>.
-3. Zmenší fotky v assets/uploads/ na webovou velikost (delší strana
+3. Rozbalí fotky uložené jako SVG obálka (jediný <image> se zakódovanou
+   fotkou uvnitř) na skutečné soubory JPG/WebP, přepíše odkazy a do
+   _redirects přidá přesměrování ze staré .svg adresy. Skutečná
+   vektorová SVG zůstávají nedotčená.
+4. Zmenší fotky v assets/uploads/ na webovou velikost (delší strana
    max 1600 px, JPEG/WebP kvalita 82), aby se web načítal rychle.
-   SVG, PDF, videa a logo s průhledností zůstávají nedotčené;
-   už optimalizované fotky se znovu nepřepracovávají (manifest
-   tools/optimized-images.json).
+   Vektorová SVG, PDF, videa a logo s průhledností zůstávají
+   nedotčené; už optimalizované fotky se znovu nepřepracovávají
+   (manifest tools/optimized-images.json).
 
 Pravidlo: všechny fotky a dokumenty patří do assets/uploads/ — žádná
 složka pro jednotlivého psa. Spouští GitHub Actions při každém pushi;
 bez změn nic nedělá.
 """
-import os, re, shutil, sys, urllib.request, urllib.parse
+import base64, io, json, os, re, shutil, subprocess, sys
+import urllib.request, urllib.parse
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.getcwd()
@@ -26,6 +32,28 @@ TEXT_EXT = ('.html', '.css', '.js', '.json', '.xml', '.txt', '.md')
 MEDIA_EXT = ('.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.pdf',
              '.mp4', '.mov', '.doc', '.docx', '.xls', '.xlsx', '.zip')
 KEEP_IN_ASSETS = {'style.css', 'app.js'}
+
+def load_pillow():
+    try:
+        from PIL import Image, ImageOps
+        return Image, ImageOps
+    except ImportError:
+        pass
+    try:
+        import tempfile
+        target = os.path.join(tempfile.gettempdir(), 'lgrklub-pylibs')
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet',
+                        '--disable-pip-version-check', '--target', target,
+                        'Pillow'], timeout=300, check=True)
+        sys.path.insert(0, target)
+        from PIL import Image, ImageOps
+        return Image, ImageOps
+    except Exception as e:
+        print(f'Pillow nedostupné ({e}); PNG obálky zůstanou jako PNG '
+              'a optimalizace fotek se přeskočí.')
+        return None, None
+
+Image, ImageOps = load_pillow()
 
 # --- 2. přesun médií z assets/ do assets/uploads/ ---
 assets_dir = os.path.join(ROOT, 'assets')
@@ -126,42 +154,216 @@ print(f'Přepsáno odkazů: {rewritten}.')
 for url, err in failed:
     print('CHYBA:', url, err)
 
-# --- 3. optimalizace fotek v assets/uploads/ ---
+# --- 3. rozbalení SVG obálek s fotkami na skutečné JPG/WebP ---
+# Muse umí přes GitHub posílat jen textové soubory, takže nová fotka
+# někdy dorazí jako SVG obálka: <svg><image href="data:image/jpeg;
+# base64,…"/></svg>. Prohlížeč ji zobrazí, ale soubor je větší a
+# optimalizace níže SVG přeskakuje. Obálku proto rozbalíme na skutečný
+# soubor, přepíšeme odkazy a starou .svg adresu přesměrujeme.
+# Převádí se jen jednoznačná obálka (právě jeden vložený obrázek a
+# žádný jiný vykreslovaný obsah); skutečná vektorová SVG se nemění.
+DATA_URI = re.compile(
+    r'data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=\s]+)')
+SIGNATURES = {
+    'jpeg': lambda d: d[:3] == b'\xff\xd8\xff',
+    'png': lambda d: d[:8] == b'\x89PNG\r\n\x1a\n',
+    'webp': lambda d: d[:4] == b'RIFF' and d[8:12] == b'WEBP',
+}
+
+def svg_envelope(path):
+    """(formát, data fotky) pro SVG obálku, jinak None."""
+    root = ET.parse(path).getroot()
+    if root.tag.rsplit('}', 1)[-1] != 'svg':
+        return None
+    images = []
+    for el in root.iter():
+        tag = el.tag.rsplit('}', 1)[-1]
+        if tag not in ('svg', 'image', 'title', 'desc'):
+            return None
+        if tag == 'image':
+            images.append(el)
+        if tag not in ('title', 'desc') and (el.text or '').strip():
+            return None
+        if (el.tail or '').strip():
+            return None
+    if len(images) != 1:
+        return None
+    href = (images[0].get('href')
+            or images[0].get('{http://www.w3.org/1999/xlink}href') or '')
+    m = DATA_URI.fullmatch(href.strip())
+    if not m:
+        return None
+    fmt = m.group(1)
+    data = base64.b64decode(re.sub(r'\s+', '', m.group(2)), validate=True)
+    if not data or not SIGNATURES[fmt](data):
+        raise ValueError('vložená data neodpovídají deklarovanému formátu')
+    return fmt, data
+
+def png_to_webp(data):
+    """PNG -> WebP (bezztrátově, pokud vyjde menší, jinak kvalita 92).
+
+    Bez Pillow nebo u animovaného PNG vrátí původní PNG."""
+    if Image is None:
+        return data, '.png'
+    with Image.open(io.BytesIO(data)) as im:
+        if getattr(im, 'is_animated', False):
+            return data, '.png'
+        im.load()
+        if im.mode == 'P':
+            im = im.convert('RGBA' if 'transparency' in im.info else 'RGB')
+        elif im.mode == 'LA':
+            im = im.convert('RGBA')
+        elif im.mode not in ('RGB', 'RGBA', 'L'):
+            im = im.convert('RGBA' if 'A' in im.getbands() else 'RGB')
+        buf = io.BytesIO()
+        im.save(buf, 'WEBP', lossless=True, method=4)
+        lossless = buf.getvalue()
+        if len(lossless) < len(data):
+            return lossless, '.webp'
+        buf = io.BytesIO()
+        im.save(buf, 'WEBP', quality=92, method=4)
+        return buf.getvalue(), '.webp'
+
+def choose_target(svg_path, ext, data):
+    """Cílový soubor vedle obálky; při kolizi s jiným obsahem -2, -3…"""
+    stem = os.path.splitext(svg_path)[0]
+    n = 1
+    while True:
+        cand = stem + ('' if n == 1 else f'-{n}') + ext
+        if not os.path.exists(cand):
+            return cand
+        with open(cand, 'rb') as f:
+            if f.read() == data:
+                return cand
+        n += 1
+
+conversions = []
+if os.path.isdir(uploads_dir):
+    svg_files = []
+    for root, dirs, fns in os.walk(uploads_dir):
+        dirs.sort()
+        for fn in sorted(fns):
+            if fn.lower().endswith('.svg'):
+                svg_files.append(os.path.join(root, fn))
+    for svg_path in svg_files:
+        rel = os.path.relpath(svg_path, ROOT).replace(os.sep, '/')
+        try:
+            env = svg_envelope(svg_path)
+            if env is None:
+                continue
+            fmt, data = env
+            if fmt == 'jpeg':
+                out, ext = data, '.jpg'
+            elif fmt == 'webp':
+                out, ext = data, '.webp'
+            else:
+                out, ext = png_to_webp(data)
+            target = choose_target(svg_path, ext, out)
+            if not os.path.exists(target):
+                tmp = target + '.unwrap-tmp'
+                with open(tmp, 'wb') as f:
+                    f.write(out)
+                os.replace(tmp, target)
+            conversions.append({
+                'svg_path': svg_path,
+                'old_rel': rel,
+                'new_rel': os.path.relpath(target, ROOT).replace(os.sep, '/'),
+                'before': os.path.getsize(svg_path),
+                'after': os.path.getsize(target),
+                'ext': ext,
+            })
+        except Exception as e:
+            print(f'Rozbalení SVG obálky přeskočeno u {rel}: {e}')
+
+if conversions:
+    links_ok = True
+    try:
+        # přepsání odkazů na starou .svg cestu (mimo _redirects a .git)
+        patterns = [
+            (re.compile(r'(?<![\w.-])' + re.escape(c['old_rel'])
+                        + r'(?![\w.-])'), c['new_rel'])
+            for c in conversions]
+        link_count = 0
+        for root, dirs, fns in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d not in ('.git', '.github')]
+            for fn in fns:
+                if not fn.endswith(TEXT_EXT) or fn == '_redirects':
+                    continue
+                p = os.path.join(root, fn)
+                try:
+                    text = open(p, encoding='utf-8').read()
+                except (OSError, UnicodeDecodeError):
+                    continue
+                new = text
+                for pat, new_rel in patterns:
+                    new, n = pat.subn(new_rel, new)
+                    link_count += n
+                if new != text:
+                    open(p, 'w', encoding='utf-8').write(new)
+        # přesměrování starých .svg adres (bez duplicit)
+        redir_path = os.path.join(ROOT, '_redirects')
+        redir = ''
+        if os.path.exists(redir_path):
+            redir = open(redir_path, encoding='utf-8').read()
+        lines = redir.splitlines()
+        sources = {}
+        for i, line in enumerate(lines):
+            parts = line.split()
+            if len(parts) >= 2 and not line.lstrip().startswith('#'):
+                sources.setdefault(parts[0], i)
+        for c in conversions:
+            old_urls = ['/' + c['old_rel']]
+            # obálka přidaná přímo do assets/ měla i adresu /assets/<soubor>
+            fn = os.path.basename(c['old_rel'])
+            if moved.get(fn) == '/' + c['old_rel']:
+                old_urls.append('/assets/' + fn)
+            for old_url in old_urls:
+                line = f"{old_url} /{c['new_rel']} 301"
+                if line in lines:
+                    continue
+                if old_url in sources:
+                    lines[sources[old_url]] = line
+                else:
+                    sources[old_url] = len(lines)
+                    lines.append(line)
+        new_redir = '\n'.join(lines) + '\n'
+        if new_redir != redir:
+            open(redir_path, 'w', encoding='utf-8').write(new_redir)
+    except Exception as e:
+        links_ok = False
+        print(f'Přepis odkazů po rozbalení SVG obálek selhal: {e}; '
+              'obálky zůstávají a zkusí se to při dalším běhu.')
+    if links_ok:
+        for c in conversions:
+            try:
+                os.remove(c['svg_path'])
+            except OSError as e:
+                print(f"SVG obálku {c['old_rel']} se nepodařilo smazat: {e}")
+        by_ext = {}
+        for c in conversions:
+            by_ext[c['ext']] = by_ext.get(c['ext'], 0) + 1
+        before = sum(c['before'] for c in conversions)
+        after = sum({c['new_rel']: c['after']
+                     for c in conversions}.values())
+        print(f"Rozbaleno SVG obálek s fotkami: {len(conversions)} "
+              f"({', '.join(f'{n}× {e}' for e, n in sorted(by_ext.items()))}), "
+              f'{before/1048576:.1f} MB -> {after/1048576:.1f} MB, '
+              f'přepsáno odkazů: {link_count}.')
+
+# --- 4. optimalizace fotek v assets/uploads/ ---
 # Fotky z telefonu mají klidně několik MB a web se pak načítá pomalu.
 # Každá fotka se proto sama zmenší: delší strana max 1600 px (na karty
 # i hero stačí), JPEG/WebP kvalita 82, poměr stran zachován, nikdy se
 # nezvětšuje. PNG s průhledností (logo) se jen zmenší, formát se nemění.
-# SVG, PDF, videa a animované obrázky zůstávají nedotčené. Manifest
-# tools/optimized-images.json si pamatuje velikosti už zpracovaných
-# fotek, aby se znovu nepřepracovávaly a neztrácela se kvalita.
-import json, subprocess
-
+# Vektorová SVG, PDF, videa a animované obrázky zůstávají nedotčené.
+# Manifest tools/optimized-images.json si pamatuje velikosti už
+# zpracovaných fotek, aby se znovu nepřepracovávaly a neztrácela
+# se kvalita.
 MAX_DIM = 1600
 QUALITY = 82
 JPEG_MAX_BYTES = 600_000
 OPT_EXT = ('.jpg', '.jpeg', '.png', '.webp')
 MANIFEST = os.path.join(ROOT, 'tools', 'optimized-images.json')
-
-def load_pillow():
-    try:
-        from PIL import Image, ImageOps
-        return Image, ImageOps
-    except ImportError:
-        pass
-    try:
-        import tempfile
-        target = os.path.join(tempfile.gettempdir(), 'lgrklub-pylibs')
-        subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet',
-                        '--disable-pip-version-check', '--target', target,
-                        'Pillow'], timeout=300, check=True)
-        sys.path.insert(0, target)
-        from PIL import Image, ImageOps
-        return Image, ImageOps
-    except Exception as e:
-        print(f'Optimalizace fotek přeskočena (Pillow nedostupné: {e}).')
-        return None, None
-
-Image, ImageOps = load_pillow()
 if Image is not None and os.path.isdir(uploads_dir):
     try:
         manifest = json.load(open(MANIFEST, encoding='utf-8'))
