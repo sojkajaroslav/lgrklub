@@ -19,7 +19,7 @@ img{max-width:100%}
 .header-inner{display:flex;align-items:center;gap:1.5rem;max-width:1180px;
   margin:0 auto;padding:.7rem clamp(1.25rem,4vw,2.5rem)}
 .brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:#faf6ef;min-width:0}
-.brand img{content:url("/assets/uploads/logo-lagotto-romagnolo.svg");width:auto;height:72px;flex:none;border-radius:12px;object-fit:contain;
+.brand img{content:url("/assets/uploads/logo-lagotto-romagnolo.svg?v=2");width:auto;height:72px;flex:none;border-radius:12px;object-fit:contain;
   background:#fff;border:3px solid var(--sand);padding:4px 8px}
 .brand span{display:none}
 .brand strong{display:block;font-family:"Marcellus",Georgia,serif;font-size:1.35rem;line-height:1.1;color:#faf6ef}
