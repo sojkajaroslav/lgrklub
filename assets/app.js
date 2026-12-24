@@ -54,9 +54,15 @@
     '.cta-band,.article,.prose,.page-head');
   if (!('IntersectionObserver' in window) ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  els.forEach(function (el, i) {
+  // Prvky viditelné hned při načtení se neskrývají vůbec (dřív stránka
+  // vypadala prázdná, dokud se neposunula); animují se jen ty pod ohybem.
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  var below = [];
+  els.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < vh && r.bottom > 0) return;
     el.classList.add('reveal');
-    el.style.transitionDelay = ((i % 4) * 70) + 'ms';
+    below.push(el);
   });
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
@@ -65,8 +71,17 @@
         io.unobserve(en.target);
       }
     });
-  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-  els.forEach(function (el) { io.observe(el); });
+  }, { threshold: 0, rootMargin: '0px 0px 60px 0px' });
+  below.forEach(function (el) { io.observe(el); });
+  // Pojistka: cokoli je ve výřezu, musí být vidět i bez posouvání.
+  setTimeout(function () {
+    below.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < (window.innerHeight || vh) && r.bottom > 0) {
+        el.classList.add('visible');
+      }
+    });
+  }, 800);
 })();
 
 // Hero slideshow: automatické střídání fotek, tečky a šipky, pauza při najetí.

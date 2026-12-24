@@ -1,0 +1,37 @@
+# Přesměrování původních WordPress adres aktualit na nové adresy (2026-12-24)
+/workshop-namest-nad-oslavou /aktuality/workshop-namest-nad-oslavou/ 301
+/workshop-namest-nad-oslavou/ /aktuality/workshop-namest-nad-oslavou/ 301
+/pozor-zmena-lokality /aktuality/pozor-zmena-lokality/ 301
+/pozor-zmena-lokality/ /aktuality/pozor-zmena-lokality/ 301
+/trenink-na-povahovy-test-a-svod /aktuality/trenink-na-povahovy-test-a-svod/ 301
+/trenink-na-povahovy-test-a-svod/ /aktuality/trenink-na-povahovy-test-a-svod/ 301
+/zmena-chovnych-podminek /aktuality/zmena-chovnych-podminek/ 301
+/zmena-chovnych-podminek/ /aktuality/zmena-chovnych-podminek/ 301
+/trenink-namest-nad-oslavou /aktuality/trenink-namest-nad-oslavou/ 301
+/trenink-namest-nad-oslavou/ /aktuality/trenink-namest-nad-oslavou/ 301
+/pozvanka-na-trenink /aktuality/pozvanka-na-trenink/ 301
+/pozvanka-na-trenink/ /aktuality/pozvanka-na-trenink/ 301
+/zprava-se-schuze-pobocneho-spolku-slidici-a-vodni-psi /aktuality/zprava-se-schuze-pobocneho-spolku-slidici-a-vodni-psi/ 301
+/zprava-se-schuze-pobocneho-spolku-slidici-a-vodni-psi/ /aktuality/zprava-se-schuze-pobocneho-spolku-slidici-a-vodni-psi/ 301
+/popisny-svod-jaro-2026 /aktuality/popisny-svod-jaro-2026/ 301
+/popisny-svod-jaro-2026/ /aktuality/popisny-svod-jaro-2026/ 301
+/soutez-lagotto-roku-2025 /aktuality/soutez-lagotto-roku-2025/ 301
+/soutez-lagotto-roku-2025/ /aktuality/soutez-lagotto-roku-2025/ 301
+/klubova-vystava-ralsko-9-5-2026 /aktuality/klubova-vystava-ralsko-9-5-2026/ 301
+/klubova-vystava-ralsko-9-5-2026/ /aktuality/klubova-vystava-ralsko-9-5-2026/ 301
+/pozvanka-na-schuzi /aktuality/pozvanka-na-schuzi/ 301
+/pozvanka-na-schuzi/ /aktuality/pozvanka-na-schuzi/ 301
+/vystava-kolin /aktuality/vystava-kolin/ 301
+/vystava-kolin/ /aktuality/vystava-kolin/ 301
+/popisny-svod-beroun /aktuality/popisny-svod-beroun/ 301
+/popisny-svod-beroun/ /aktuality/popisny-svod-beroun/ 301
+/probehl-prvni-svod-lgr /aktuality/probehl-prvni-svod-lgr/ 301
+/probehl-prvni-svod-lgr/ /aktuality/probehl-prvni-svod-lgr/ 301
+/popisny-svod-26-4-2025-info /aktuality/popisny-svod-26-4-2025-info/ 301
+/popisny-svod-26-4-2025-info/ /aktuality/popisny-svod-26-4-2025-info/ 301
+/popisny-svod-ceske-budejovice /aktuality/popisny-svod-ceske-budejovice/ 301
+/popisny-svod-ceske-budejovice/ /aktuality/popisny-svod-ceske-budejovice/ 301
+/ahoj-vsichni /aktuality/ahoj-vsichni/ 301
+/ahoj-vsichni/ /aktuality/ahoj-vsichni/ 301
+# Původní adresy souborů z WordPressu na nové úložiště
+/wp-content/uploads/* /assets/uploads/:splat 301
