@@ -3,7 +3,19 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import KartaZaznamu from '../components/KartaZaznamu.astro';
 import { porovnejCesky } from '../lib/razeni';
-const zaznamy = (await getCollection('narozene-vrhy')).filter((z) => z.data.aktivni).sort((a, b) => (a.data.poradi ?? 0) - (b.data.poradi ?? 0) || (b.data.datum_narozeni ?? '').localeCompare(a.data.datum_narozeni ?? ''));
+// Razeni striktne podle data narozeni, nejnovejsi nahore (rozhodnuti Jardy
+// 25. 12. 2026). Zaznam bez data narozeni jde na konec seznamu; pri stejnem
+// datu rozhoduje ceske abecedni razeni jmena.
+const zaznamy = (await getCollection('narozene-vrhy'))
+  .filter((z) => z.data.aktivni)
+  .sort((a, b) => {
+    const datumA = a.data.datum_narozeni ?? '';
+    const datumB = b.data.datum_narozeni ?? '';
+    if (datumA && datumB && datumA !== datumB) return datumB.localeCompare(datumA);
+    if (datumA && !datumB) return -1;
+    if (!datumA && datumB) return 1;
+    return porovnejCesky(a.data.jmeno, b.data.jmeno);
+  });
 const pocet = zaznamy.length;
 ---
 <BaseLayout title="Narozené vrhy | Lagotto Romagnolo klub">
