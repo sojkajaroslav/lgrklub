@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KartaZaznamu from '../components/KartaZaznamu.astro';
+import { porovnejCesky } from '../lib/razeni';
+const zaznamy = (await getCollection('narozene-vrhy')).filter((z) => z.data.aktivni).sort((a, b) => (a.data.poradi ?? 0) - (b.data.poradi ?? 0) || (b.data.datum_narozeni ?? '').localeCompare(a.data.datum_narozeni ?? ''));
+const pocet = zaznamy.length;
+---
+<BaseLayout title="Narozené vrhy | Lagotto Romagnolo klub">
+<section class="page-head"><h1>Narozené vrhy</h1><p>Narozené vrhy za posledních 6 měsíců.</p></section>
+<section class="section">
+  <div class="list-tools">
+    <input type="search" id="list-search" placeholder="Hledat podle stanice, feny, psa…" aria-label="Hledat v seznamu">
+    <span id="list-count">{pocet} položek</span>
+  </div>
+  <div class="litter-grid" id="list-grid">
+{zaznamy.map((z) => <KartaZaznamu zaznam={z} kategorieFotek="fotky/vrhy" typ="vrh" />)}
+</div>
+  <p id="list-empty" hidden>Nic jsme nenašli. Zkuste jiný dotaz.</p>
+</section>
+</BaseLayout>

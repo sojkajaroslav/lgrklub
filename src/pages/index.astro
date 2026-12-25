@@ -1,8 +1,76 @@
 ---
-const marker = 'ASTRO-NAHLED-OK';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KartaAktuality from '../components/KartaAktuality.astro';
+const aktivni = async (k) => (await getCollection(k)).filter((z) => z.data.aktivni).length;
+const pocty = {
+  psi: await aktivni('psi'),
+  feny: await aktivni('feny'),
+  stanice: await aktivni('stanice'),
+  planovane: await aktivni('planovane-vrhy'),
+};
+const nejnovejsi = (await getCollection('aktuality'))
+  .sort((a, b) => b.data.datum.localeCompare(a.data.datum)).slice(0, 3);
 ---
-<!doctype html>
-<html lang="cs">
-  <head><meta charset="utf-8" /><title>Astro náhled | Lagotto Romagnolo klub</title></head>
-  <body><h1>{marker}</h1><p>Zkušební stránka větve astro. Současný web běží dál na hlavní větvi.</p></body>
-</html>
+<BaseLayout title="Úvod | Lagotto Romagnolo klub">
+
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Klub chovatelů</p>
+    <h1>Lagotto Romagnolo</h1>
+    <p class="hero-sub">Jediný oficiální chovatelský klub LGR v České republice</p>
+    <div class="hero-cta"><a class="btn" href="/o-klubu/">O klubu</a>
+    <a class="btn btn-ghost" href="/aktuality/">Aktuality</a>
+    <a class="btn btn-ghost" href="/kontakty-2/">Náš tým</a></div>
+  </div>
+  <div class="hero-img"><div class="hero-slideshow" id="hero-slideshow"><img class="hero-slide active" src="/assets/uploads/fotky/web/hero-1-lanyz.jpg" alt="Lagotto Romagnolo při hledání lanýžů"><img class="hero-slide" src="/assets/uploads/fotky/web/hero-2-portret.jpg" alt="Lagotto Romagnolo" loading="lazy"><img class="hero-slide" src="/assets/uploads/fotky/web/hero-3-vystava.jpg" alt="Lagotto Romagnolo na výstavě" loading="lazy"><img class="hero-slide" src="/assets/uploads/fotky/web/hero-4-sraz.jpg" alt="Sraz chovatelů Lagotto Romagnolo" loading="lazy"><img class="hero-slide" src="/assets/uploads/fotky/web/hero-5-pohary.jpg" alt="Lagotto Romagnolo" loading="lazy"><img class="hero-slide" src="/assets/uploads/fotky/web/hero-6-vystava-bily.jpg" alt="Lagotto Romagnolo na výstavě" loading="lazy"><button class="hero-arrow hero-prev" type="button" aria-label="Předchozí fotka">‹</button>
+    <button class="hero-arrow hero-next" type="button" aria-label="Další fotka">›</button>
+    <div class="hero-dots"><button class="hero-dot active" type="button" data-slide="0" aria-label="Fotka 1 z 6"></button><button class="hero-dot" type="button" data-slide="1" aria-label="Fotka 2 z 6"></button><button class="hero-dot" type="button" data-slide="2" aria-label="Fotka 3 z 6"></button><button class="hero-dot" type="button" data-slide="3" aria-label="Fotka 4 z 6"></button><button class="hero-dot" type="button" data-slide="4" aria-label="Fotka 5 z 6"></button><button class="hero-dot" type="button" data-slide="5" aria-label="Fotka 6 z 6"></button></div>
+  </div></div>
+</section>
+<section class="stats">
+  <a href="/chovni-psi/"><strong>{pocty.psi}</strong><span>chovných psů</span></a>
+  <a href="/chovne-feny/"><strong>{pocty.feny}</strong><span>chovných fen</span></a>
+  <a href="/chovatelske-stanice/"><strong>{pocty.stanice}</strong><span>chovatelských stanic</span></a>
+  <a href="/planovane-vrhy/"><strong>{pocty.planovane}</strong><span>plánovaných vrhů</span></a>
+</section>
+<section class="section christmas-banner">
+  <img src="/assets/uploads/fotky/web/vanocni-prani-2026.jpg" alt="Krásné Vánoce a šťastný nový rok 2027 přeje sekce Lagotto Romagnolo KCHLS" loading="lazy">
+</section>
+<section class="section">
+  <div class="section-head"><h2>Nejnovější aktuality</h2><a href="/aktuality/">Všechny aktuality →</a></div>
+  <div class="news-grid">
+{nejnovejsi.map((a) => <KartaAktuality aktualita={a} sKategorii={false} />)}
+</div>
+</section>
+<section class="section two-col">
+  <div>
+    <h2>Kde se sdružují čeští chovatelé Lagotto Romagnolo?</h2>
+    <p>Plemeno Lagotto Romagnolo nemá v Česku samostatný klub. Chovatelé se oficiálně sdružují pod
+    Klubem chovatelů loveckých slídičů (KCHLS), kde má plemeno svou samostatnou sekci v pobočném
+    spolku KCHLS slídiči a vodní psi.</p>
+    <p>Klub je členem Českomoravské kynologické unie (ČMKU) a mezinárodní organizace FCI
+    (Fédération Cynologique Internationale) a zaměřuje se na odpovědný chov v souladu
+    s mezinárodními standardy FCI.</p>
+    <p>Můžete nás kontaktovat i na klubovém e-mailu:
+    <a href="mailto:sekce.lagotto@gmail.com">sekce.lagotto@gmail.com</a></p>
+  </div>
+  <div class="quick-links">
+    <h2>Rychlé odkazy</h2>
+    <a href="/chovni-psi/">Chovní psi</a>
+    <a href="/chovne-feny/">Chovné feny</a>
+    <a href="/chovatelske-stanice/">Chovatelské stanice</a>
+    <a href="/planovane-vrhy/">Plánované vrhy</a>
+    <a href="/narozene-vrhy/">Narozené vrhy</a>
+    <a href="/uchovneni-a-chov-od-a-do-z/">Uchovnění a chov od A do Z</a>
+    <a href="/popisny-svod/">Popisný svod</a>
+    <a href="/kontakty-2/">Kontakty a výbor sekce</a>
+  </div>
+</section>
+<section class="section cta-band">
+  <h2>Staňte se členy klubu!</h2>
+  <p>Doporučujeme chovatelům i majitelům Lagotto Romagnolo, aby se stali členy KCHLS.
+  Pokud se chystáte uchovnit svého psa nebo fenku, je členství povinné.</p>
+  <a class="btn" href="https://kchls.cz/jak-se-stat-clenem-kchls/" target="_blank" rel="noopener">Jak se stát členem KCHLS</a>
+</section>
+</BaseLayout>

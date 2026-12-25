@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import KartaAktuality from '../../components/KartaAktuality.astro';
+const aktuality = (await getCollection('aktuality'))
+  .sort((a, b) => b.data.datum.localeCompare(a.data.datum));
+---
+<BaseLayout title="Aktuality | Lagotto Romagnolo klub">
+<section class="page-head"><h1>Aktuality</h1><p>Novinky, pozvánky a zprávy ze života klubu.</p></section><section class="section"><div class="news-grid">
+{aktuality.map((a) => <KartaAktuality aktualita={a} />)}
+</div></section>
+</BaseLayout>
