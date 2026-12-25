@@ -433,4 +433,14 @@ if Image is not None and os.path.isdir(uploads_dir):
     else:
         print('Optimalizace fotek: žádná fotka zmenšení nepotřebovala.')
 
+
+# --- Astro větev: po automatice souborů sestavit Astro verzi (Cloudflare build) ---
+if os.environ.get('CF_PAGES_BRANCH') == 'astro' and os.path.exists(os.path.join(ROOT, 'package.json')):
+    print('Astro build: npm install + npm run build')
+    r = subprocess.run(['npm', 'install', '--no-audit', '--no-fund'], cwd=ROOT)
+    if r.returncode == 0:
+        r = subprocess.run(['npm', 'run', 'build'], cwd=ROOT)
+    if r.returncode != 0:
+        sys.exit(r.returncode)
+
 sys.exit(1 if failed else 0)
