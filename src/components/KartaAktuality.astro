@@ -1,0 +1,14 @@
+---
+const { aktualita, sKategorii = true } = Astro.props;
+const d = aktualita.data;
+const fotka = d.fotka ? `/assets/uploads/${d.fotka}` : null;
+---
+<article class="news-card">
+  {fotka ? <a href={`/aktuality/${aktualita.id}/`}><img src={fotka} alt="" loading="lazy" /></a> : <div class="news-card-noimg">🐾</div>}
+  <div class="news-card-body">
+    <time>{d.datum_text}</time>
+    {sKategorii && d.kategorie && <span class="news-cat">{d.kategorie}</span>}
+    <h3><a href={`/aktuality/${aktualita.id}/`}>{d.titulek}</a></h3>
+    <p set:html={sKategorii ? d.perex_html : (d.perex_uvod_html || d.perex_html)} />
+  </div>
+</article>

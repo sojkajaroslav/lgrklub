@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KartaZaznamu from '../components/KartaZaznamu.astro';
+import { porovnejCesky } from '../lib/razeni';
+const zaznamy = (await getCollection('psi')).filter((z) => z.data.aktivni).sort((a, b) => porovnejCesky(a.data.jmeno, b.data.jmeno));
+const pocet = zaznamy.length;
+---
+<BaseLayout title="Chovní psi | Lagotto Romagnolo klub">
+<section class="page-head"><h1>Chovní psi</h1>
+<p class="gdpr-notice">Pokud chcete na této stránce uvést své kontaktní údaje, je nutné zaslat mailem vyplněný <a href="/assets/uploads/dokumenty/GDPR.pdf" target="_blank" rel="noopener" style="color:#8a1f2d;font-weight:700;text-decoration:underline">GDPR formulář</a>.</p><p><strong>Aktuálně {pocet} chovných psů registrovaných v klubu.</strong></p></section>
+<section class="section">
+  <div class="list-tools">
+    <input type="search" id="list-search" placeholder="Hledat podle jména, majitele, barvy…" aria-label="Hledat v seznamu">
+    <span id="list-count">{pocet} položek</span>
+  </div>
+  <div class="dog-grid" id="list-grid">
+{zaznamy.map((z) => <KartaZaznamu zaznam={z} kategorieFotek="fotky/psi" typ="dog" />)}
+</div>
+  <p id="list-empty" hidden>Nic jsme nenašli. Zkuste jiný dotaz.</p>
+</section>
+</BaseLayout>

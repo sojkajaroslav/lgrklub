@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KartaZaznamu from '../components/KartaZaznamu.astro';
+import { porovnejCesky } from '../lib/razeni';
+// Razeni striktne podle data narozeni, nejnovejsi nahore (rozhodnuti Jardy
+// 25. 12. 2026). Zaznam bez data narozeni jde na konec seznamu; pri stejnem
+// datu rozhoduje ceske abecedni razeni jmena.
+const zaznamy = (await getCollection('narozene-vrhy'))
+  .filter((z) => z.data.aktivni)
+  .sort((a, b) => {
+    const datumA = a.data.datum_narozeni ?? '';
+    const datumB = b.data.datum_narozeni ?? '';
+    if (datumA && datumB && datumA !== datumB) return datumB.localeCompare(datumA);
+    if (datumA && !datumB) return -1;
+    if (!datumA && datumB) return 1;
+    return porovnejCesky(a.data.jmeno, b.data.jmeno);
+  });
+const pocet = zaznamy.length;
+---
+<BaseLayout title="Narozené vrhy | Lagotto Romagnolo klub">
+<section class="page-head"><h1>Narozené vrhy</h1><p>Narozené vrhy za posledních 6 měsíců.</p></section>
+<section class="section">
+  <div class="list-tools">
+    <input type="search" id="list-search" placeholder="Hledat podle stanice, feny, psa…" aria-label="Hledat v seznamu">
+    <span id="list-count">{pocet} položek</span>
+  </div>
+  <div class="litter-grid" id="list-grid">
+{zaznamy.map((z) => <KartaZaznamu zaznam={z} kategorieFotek="fotky/vrhy" typ="vrh" />)}
+</div>
+  <p id="list-empty" hidden>Nic jsme nenašli. Zkuste jiný dotaz.</p>
+</section>
+</BaseLayout>

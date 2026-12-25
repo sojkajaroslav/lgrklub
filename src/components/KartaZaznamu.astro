@@ -1,0 +1,31 @@
+---
+const { zaznam, kategorieFotek, typ } = Astro.props;
+const d = zaznam.data;
+const logo = '/assets/uploads/fotky/web/Lagotto_kulate_logo_800px.png';
+const fotka = d.fotka ? `/assets/uploads/${d.fotka}` : logo;
+const searchText = [d.jmeno, ...d.udaje.map((u) => u.hodnota_html), ...d.detaily.map((u) => u.hodnota_html)]
+  .join(' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+---
+<article class={typ === 'vrh' ? 'litter-card' : 'dog-card'} data-search={searchText}>
+  {d.jmeno && <h3>{d.jmeno}</h3>}
+  {typ !== 'vrh' && <img src={fotka} alt={d.jmeno} loading="lazy" />}
+  <div class="dog-card-body">
+    <dl class="fields">
+      {d.udaje.map((u) => (
+        <div><dt>{u.nazev}</dt><dd set:html={u.hodnota_html} /></div>
+      ))}
+    </dl>
+    {d.karta_extra_html && <Fragment set:html={d.karta_extra_html} />}
+    {(d.detaily.length > 0 || d.detaily_extra_html) && (
+      <details>
+        <summary>{d.detaily_nadpis}</summary>
+        <dl class="fields">
+          {d.detaily.map((u) => (
+            <div><dt>{u.nazev}</dt><dd set:html={u.hodnota_html} /></div>
+          ))}
+        </dl>
+        {d.detaily_extra_html && <Fragment set:html={d.detaily_extra_html} />}
+      </details>
+    )}
+  </div>
+</article>

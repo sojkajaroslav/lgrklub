@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const aktuality = (await getCollection('aktuality'))
+    .sort((a, b) => b.data.datum.localeCompare(a.data.datum));
+  return aktuality.map((a, i) => ({
+    params: { slug: a.id },
+    props: { aktualita: a, starsi: aktuality[i + 1] ?? null, novejsi: aktuality[i - 1] ?? null },
+  }));
+}
+const { aktualita, starsi, novejsi } = Astro.props;
+const { Content } = await render(aktualita);
+const d = aktualita.data;
+const fotka = d.fotka ? `/assets/uploads/${d.fotka}` : null;
+---
+<BaseLayout title={`${d.titulek} | Lagotto Romagnolo klub`}>
+<article class="article">
+  <p class="article-meta"><a href="/aktuality/">Aktuality</a> · <time>{d.datum_text}</time>{d.kategorie && <> · {d.kategorie}</>}</p>
+  <h1>{d.titulek}</h1>
+  {fotka && <img class="article-hero" src={fotka} alt="" />}
+  <div class="prose"><Content /></div>
+  <nav class="post-nav">
+    {starsi ? <a href={`/aktuality/${starsi.id}/`}>← Starší: {starsi.data.titulek}</a> : <span></span>}
+    {novejsi && <a href={`/aktuality/${novejsi.id}/`}>Novější: {novejsi.data.titulek} →</a>}
+  </nav>
+</article>
+</BaseLayout>
