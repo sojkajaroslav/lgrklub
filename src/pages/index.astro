@@ -27,6 +27,23 @@ const nejnovejsi = (await getCollection('aktuality'))
     <button class="hero-arrow hero-next" type="button" aria-label="Další fotka">›</button>
     <div class="hero-dots"><button class="hero-dot active" type="button" data-slide="0" aria-label="Fotka 1 z 6"></button><button class="hero-dot" type="button" data-slide="1" aria-label="Fotka 2 z 6"></button><button class="hero-dot" type="button" data-slide="2" aria-label="Fotka 3 z 6"></button><button class="hero-dot" type="button" data-slide="3" aria-label="Fotka 4 z 6"></button><button class="hero-dot" type="button" data-slide="4" aria-label="Fotka 5 z 6"></button><button class="hero-dot" type="button" data-slide="5" aria-label="Fotka 6 z 6"></button></div>
   </div></div>
+<script is:inline>
+  // Hero slideshow začíná při každém načtení na náhodné fotce.
+  // Skript běží hned za slideshow, ještě před vykreslením, takže nic nebliká.
+  (function () {
+    var box = document.getElementById('hero-slideshow');
+    if (!box) return;
+    var slides = box.querySelectorAll('.hero-slide');
+    var dots = box.querySelectorAll('.hero-dot');
+    if (slides.length < 2) return;
+    var start = Math.floor(Math.random() * slides.length);
+    slides.forEach(function (s, k) {
+      s.classList.toggle('active', k === start);
+      if (k === start) s.removeAttribute('loading');
+    });
+    dots.forEach(function (d, k) { d.classList.toggle('active', k === start); });
+  })();
+</script>
 </section>
 <section class="stats">
   <a href="/chovni-psi/"><strong>{pocty.psi}</strong><span>chovných psů</span></a>

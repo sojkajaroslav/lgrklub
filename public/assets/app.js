@@ -91,7 +91,10 @@
   var slides = Array.prototype.slice.call(box.querySelectorAll('.hero-slide'));
   var dots = Array.prototype.slice.call(box.querySelectorAll('.hero-dot'));
   if (slides.length < 2) return;
-  var i = 0, timer = null;
+  // Startovní fotku vybírá náhodně inline skript na homepage; tady ji převezmeme.
+  var i = slides.findIndex(function (s) { return s.classList.contains('active'); });
+  if (i < 0) i = Math.floor(Math.random() * slides.length);
+  var timer = null;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function show(n) {
     i = (n + slides.length) % slides.length;
@@ -113,6 +116,7 @@
   box.addEventListener('mouseleave', play);
   box.addEventListener('focusin', pause);
   box.addEventListener('focusout', play);
+  show(i);
   play();
 })();
 
