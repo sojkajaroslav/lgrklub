@@ -1,5 +1,5 @@
 ---
-titulek: Amdoparvovirus (RFAV) u psů: co by měli vědět chovatelé
+titulek: 'Amdoparvovirus (RFAV) u psů: co by měli vědět chovatelé'
 datum: '2027-01-02'
 datum_text: 2. 1. 2027
 kategorie: Zdraví a genetika
