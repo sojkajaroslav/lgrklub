@@ -5,7 +5,7 @@ datum_text: 2. 1. 2027
 kategorie: Zdraví a genetika
 perex_html: V posledních týdnech se mezi chovateli šíří zprávy o novém virovém onemocnění psů, amdoparvoviru označovaném jako RFAV. Přinášíme věcné shrnutí toho, co je skutečně potvrzené, co zatím nevíme a co z toho plyne pro chovatele.
 perex_uvod_html: V posledních týdnech se mezi chovateli šíří zprávy o novém virovém onemocnění psů, amdoparvoviru označovaném jako RFAV. Přinášíme věcné shrnutí toho, co je skutečně potvrzené, co zatím nevíme a co z toho plyne pro chovatele.
-fotka: fotky/aktuality/amdoparvovirus-laborator.svg
+fotka: fotky/aktuality/amdoparvovirus-laborator.jpg
 ---
 
 <p><em>Stav informací k 2. lednu 2027. Situace se rychle vyvíjí, článek budeme podle nových poznatků aktualizovat.</em></p>
