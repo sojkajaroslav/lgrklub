@@ -1,6 +1,6 @@
 ---
 jmeno: Applausi per Donatello The Truffle Treasure
-fotka: null
+fotka: fotky/psi/applausi-per-donatello-the-truffle-treasure.svg
 protokol_svodu: []
 aktivni: true
 poradi: 3
